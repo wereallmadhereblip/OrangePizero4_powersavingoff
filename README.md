@@ -17,7 +17,7 @@ Zero-dependency Wi-Fi & SDIO power-saving fix, self-healing watchdog, and SSH po
 **One-liner (fresh Debian Trixie / Armbian install):**
 
 ```bash
-sudo bash -c 'git clone https://github.com /tmp/OrangePizero4_powersavingoff && cd /tmp/OrangePizero4_powersavingoff && chmod +x install.sh && ./install.sh'
+sudo bash -c 'git clone https://github.com/wereallmadhereblip/OrangePizero4_powersavingoff /tmp/OrangePizero4_powersavingoff && cd /tmp/OrangePizero4_powersavingoff && chmod +x install.sh && ./install.sh'
 ```
 
 **Or manually:**
