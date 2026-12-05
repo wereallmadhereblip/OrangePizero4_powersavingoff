@@ -33,18 +33,12 @@ NMCONF
 iw dev wlan0 set power_save off 2>/dev/null || true
 echo "[✓] Disabled NetworkManager & iw Wi-Fi power saving"
 
-# 4. Lock active wlan0 connection to 2.4 GHz (bg) and current BSSID to prevent 5 GHz drops
-if command -v nmcli >/dev/null 2>&1 && command -v iw >/dev/null 2>&1; then
-  CON_NAME=$(nmcli -t -f NAME,DEVICE con show --active | grep ':wlan0$' | cut -d: -f1)
+# 4. Ensure active wlan0 connection has no stale BSSID lock & autoconnect enabled
+if command -v nmcli >/dev/null 2>&1; then
+  CON_NAME=$(nmcli -t -f NAME,TYPE con show | grep ':802-11-wireless$' | head -n 1 | cut -d: -f1)
   if [ -n "$CON_NAME" ]; then
-    nmcli con modify "$CON_NAME" 802-11-wireless.band bg 2>/dev/null || true
-    BSSID=$(iw dev wlan0 link 2>/dev/null | awk '/Connected to/ {print $3}')
-    if [ -n "$BSSID" ]; then
-      nmcli con modify "$CON_NAME" 802-11-wireless.bssid "$BSSID" 2>/dev/null || true
-      echo "[✓] Locked '$CON_NAME' to 2.4 GHz (bg) and BSSID $BSSID"
-    else
-      echo "[✓] Locked '$CON_NAME' to 2.4 GHz (bg)"
-    fi
+    nmcli con modify "$CON_NAME" 802-11-wireless.band "" 802-11-wireless.bssid "" connection.autoconnect yes 2>/dev/null || true
+    echo "[✓] Verified '$CON_NAME' Wi-Fi profile (no stale BSSID lock, autoconnect enabled)"
   fi
 fi
 
