@@ -37,9 +37,7 @@ echo "[✓] Disabled NetworkManager & iw Wi-Fi power saving"
 if command -v nmcli >/dev/null 2>&1 && command -v iw >/dev/null 2>&1; then
   CON_NAME=$(nmcli -t -f NAME,DEVICE con show --active | grep ':wlan0$' | cut -d: -f1)
   if [ -n "$CON_NAME" ]; then
-    nmcli con modify "$CON_NAME" 802-11-wireless.band bg 802-11-wireless.bssid "" 2>/dev/null || true
-    nmcli con up "$CON_NAME" >/dev/null 2>&1 || true
-    sleep 2
+    nmcli con modify "$CON_NAME" 802-11-wireless.band bg 2>/dev/null || true
     BSSID=$(iw dev wlan0 link 2>/dev/null | awk '/Connected to/ {print $3}')
     if [ -n "$BSSID" ]; then
       nmcli con modify "$CON_NAME" 802-11-wireless.bssid "$BSSID" 2>/dev/null || true
@@ -97,7 +95,10 @@ fi
 
 sshd -t
 systemctl daemon-reload
-systemctl restart ssh.socket 2>/dev/null || true
+if [ "$SSH_PORT" -ne 22 ]; then
+  systemctl disable --now ssh.socket >/dev/null 2>&1 || true
+  systemctl enable --now ssh.service >/dev/null 2>&1 || true
+fi
 systemctl restart ssh
 
 # Install & configure Fail2Ban for the active SSH port
@@ -119,6 +120,7 @@ maxretry = 4
 [sshd]
 enabled = true
 port = $SSH_PORT
+backend = systemd
 F2BCONF
 systemctl enable --now fail2ban >/dev/null 2>&1
 systemctl restart fail2ban
